@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Allen's Tech Help and Tips Website</title>
+<link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
+<head>
+  <meta name="description" content="Allen's Tech Help and Tips Website. For Your Tech Help Needs!">
+</head>
+  <link rel="stylesheet" href="https://unpkg.com/7.css">
+  <style>
+    body {
+      background: lightblue url("/assets/images/bg/windows7background.png") no-repeat center center;
+      background-size: cover;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    
+    .window {
+      position: absolute;
+      max-width: 500px;
+      left: 50%;
+      top: 50px;
+      transform: translateX(-50%);
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+    
+    .title-bar {
+      cursor: move;
+      user-select: none;
+    }
+    
+    .window.minimized {
+      display: none !important;
+    }
+    
+    .window.maximized {
+      max-width: 100% !important;
+      width: calc(100% - 40px) !important;
+      height: calc(100vh - 80px) !important;
+      left: 20px !important;
+      top: 20px !important;
+      transform: none !important;
+    }
+    
+    .window.maximized .window-body {
+      height: calc(100% - 40px);
+      overflow: auto;
+    }
+
+    /* Desktop Icon */
+    .desktop-icon {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+
+    .desktop-icon:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .desktop-icon.selected {
+      background: rgba(100, 150, 255, 0.3);
+      border: 1px dotted rgba(255, 255, 255, 0.5);
+    }
+
+    .desktop-icon-image {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+      margin-bottom: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .desktop-icon-label {
+      color: white;
+      font-size: 11px;
+      text-align: center;
+      text-shadow: 
+        1px 1px 2px rgba(0, 0, 0, 0.8),
+        -1px -1px 2px rgba(0, 0, 0, 0.8),
+        1px -1px 2px rgba(0, 0, 0, 0.8),
+        -1px 1px 2px rgba(0, 0, 0, 0.8);
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      line-height: 1.2;
+      word-wrap: break-word;
+    }
+
+    /* Taskbar styles */
+    .taskbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: rgba(30, 30, 30, 0.85);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+    }
+
+    .taskbar-button {
+      display: none;
+      height: 32px;
+      min-width: 160px;
+      max-width: 200px;
+      padding: 0 12px;
+      margin-right: 5px;
+      background: linear-gradient(to bottom, 
+        rgba(255, 255, 255, 0.15) 0%, 
+        rgba(255, 255, 255, 0.08) 50%,
+        rgba(255, 255, 255, 0.05) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 0;
+      color: white;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      font-size: 12px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: flex-start;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.2s;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .taskbar-button.active {
+      display: flex;
+      background: linear-gradient(to bottom, 
+        rgba(255, 255, 255, 0.25) 0%, 
+        rgba(255, 255, 255, 0.15) 50%,
+        rgba(255, 255, 255, 0.1) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.2);
+    }
+
+    .taskbar-button:hover {
+      background: linear-gradient(to bottom, 
+        rgba(255, 255, 255, 0.3) 0%, 
+        rgba(255, 255, 255, 0.18) 50%,
+        rgba(255, 255, 255, 0.12) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .taskbar-button:active {
+      background: linear-gradient(to bottom, 
+        rgba(255, 255, 255, 0.1) 0%, 
+        rgba(255, 255, 255, 0.05) 100%);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <!-- Desktop Icon -->
+  <div class="desktop-icon" id="desktopIcon">
+    <div class="desktop-icon-image">🖥️</div>
+    <div class="desktop-icon-label">Allen's Tech Help and Tips</div>
+  </div>
+
+  <div class="window glass active" id="draggableWindow">
+    <div class="title-bar" id="titleBar">
+      <div class="title-bar-text">Allen's Tech Help and Tips</div>
+      <div class="title-bar-controls">
+        <button aria-label="Minimize" id="minimizeBtn"></button>
+        <button aria-label="Maximize" id="maximizeBtn"></button>
+        <button aria-label="Close" id="closeBtn"></button>
+      </div>
+    </div>
+    <div class="window-body has-space">
+      <h3><b>What Is Allen's Tech Help and Tips?</b></h3>
+      
+      <p>Allen's Tech Help and Tips is a FREE service, where you can call over the phone for me to help you fix any tech problems! We also can remotely connect to your computer if you have a software problem!</p>
+      <hr>
+      <h3><b>Hours</b></h3>
+      <p>Mon-Thru: 3:30PM-5:00PM</p>
+      <p>Sat-Sun: 10AM-5PM</p>
+      <hr>
+      <h3><b>Contacts</b></h3>
+      <p>Number: (774) 257-5419‬</p>
+      <a href="mailto:allenstechchannel@gmail.com">Send Me An Email</a>
+    </div>
+  </div>
+
+  <!-- Taskbar -->
+  <div class="taskbar">
+    <button class="taskbar-button" id="taskbarBtn">Allen's Tech Help and Tips</button>
+  </div>
+
+  <script>
+    const windowEl = document.getElementById('draggableWindow');
+    const titleBar = document.getElementById('titleBar');
+    const minimizeBtn = document.getElementById('minimizeBtn');
+    const maximizeBtn = document.getElementById('maximizeBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const taskbarBtn = document.getElementById('taskbarBtn');
+    const desktopIcon = document.getElementById('desktopIcon');
+    
+    let isDragging = false;
+    let currentX;
+    let currentY;
+    let initialX;
+    let initialY;
+    let xOffset = 0;
+    let yOffset = 0;
+    let isMaximized = false;
+
+    // Desktop icon functionality
+    let clickCount = 0;
+    let clickTimer = null;
+
+    desktopIcon.addEventListener('click', (e) => {
+      clickCount++;
+      
+      if (clickCount === 1) {
+        // First click - select icon
+        desktopIcon.classList.add('selected');
+        clickTimer = setTimeout(() => {
+          clickCount = 0;
+        }, 300);
+      } else if (clickCount === 2) {
+        // Double click - open window
+        clearTimeout(clickTimer);
+        clickCount = 0;
+        desktopIcon.classList.remove('selected');
+        
+        // Open the window
+        windowEl.style.display = 'block';
+        windowEl.classList.remove('minimized');
+        taskbarBtn.classList.add('active');
+      }
+    });
+
+    // Deselect icon when clicking elsewhere
+    document.addEventListener('click', (e) => {
+      if (!desktopIcon.contains(e.target)) {
+        desktopIcon.classList.remove('selected');
+      }
+    });
+
+    // Dragging functionality
+    titleBar.addEventListener('mousedown', dragStart);
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', dragEnd);
+
+    function dragStart(e) {
+      if (isMaximized) return;
+      
+      initialX = e.clientX - xOffset;
+      initialY = e.clientY - yOffset;
+
+      if (e.target === titleBar || titleBar.contains(e.target)) {
+        isDragging = true;
+      }
+    }
+
+    function drag(e) {
+      if (isDragging) {
+        e.preventDefault();
+        
+        currentX = e.clientX - initialX;
+        currentY = e.clientY - initialY;
+
+        xOffset = currentX;
+        yOffset = currentY;
+
+        setTranslate(currentX, currentY, windowEl);
+      }
+    }
+
+    function setTranslate(xPos, yPos, el) {
+      el.style.transform = `translate(${xPos}px, ${yPos}px)`;
+    }
+
+    function dragEnd(e) {
+      initialX = currentX;
+      initialY = currentY;
+
+      isDragging = false;
+    }
+
+    // Button functionality
+    minimizeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      windowEl.classList.add('minimized');
+      taskbarBtn.classList.add('active');
+    });
+
+    // Restore from taskbar - toggle minimize/restore
+    taskbarBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      windowEl.classList.toggle('minimized');
+    });
+
+    maximizeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isMaximized = !isMaximized;
+      windowEl.classList.toggle('maximized');
+    });
+
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (confirm('Are you sure you want to close this window?')) {
+        windowEl.style.display = 'none';
+        taskbarBtn.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
